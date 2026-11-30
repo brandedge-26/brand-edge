@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import Script from "next/script";
 import "./globals.css";
 import { ToastProvider } from "@/components/Toast";
 import { SITE_URL, SITE_NAME } from "@/lib/site";
@@ -104,7 +105,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`h-full antialiased ${oSans.variable} ${oSans.className}`}>
-      <body className={`min-h-full flex flex-col ${oSans.className}`}><ToastProvider>{children}</ToastProvider></body>
+      <body className={`min-h-full flex flex-col ${oSans.className}`}>
+        <ToastProvider>{children}</ToastProvider>
+        <Script src="https://app.crawll.co/widget.js" data-bot="bot_TA73_BDFJxS_tLq_" strategy="lazyOnload" />
+      </body>
     </html>
   );
 }
