@@ -13,6 +13,7 @@ import notificationRoutes from './routes/notification.routes.js';
 import salesRepRoutes from './routes/salesRep.routes.js';
 import salesRoutes from './routes/sales.routes.js';
 import leadRoutes from './routes/lead.routes.js';
+import replyRoutes from './routes/reply.routes.js';
 
 connectDB().catch((err) => console.error(`MongoDB connection error: ${err.message}`));
 
@@ -117,6 +118,7 @@ app.use('/api/notifications', notificationRoutes);
 app.use('/api/sales-reps', salesRepRoutes);
 app.use('/api/sales', salesRoutes);
 app.use('/api/leads', leadRoutes);
+app.use('/api/replies', replyRoutes);
 
 
 

@@ -19,6 +19,7 @@ const leadSchema = new mongoose.Schema(
         linkedin: { type: String, default: "" },
         keywords: { type: String, default: "" },
         company_phone: { type: String, default: "" },
+        sender: { type: String, default: "" },
         status: { type: String, enum: LEAD_STATUS_VALUES, default: "sent" },
         category: { type: String, default: "" },
         summary: { type: String, default: "" },
