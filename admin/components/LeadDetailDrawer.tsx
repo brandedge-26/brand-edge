@@ -44,8 +44,20 @@ export default function LeadDetailDrawer({ leadId, onClose }: { leadId: string |
 
   const name = lead ? (`${lead.first_name || ""} ${lead.last_name || ""}`.trim() || lead.email || "—") : "";
 
+  // n8n sometimes logs the first cold email into `messages` too (in addition
+  // to leads.subject/body) — if the earliest message already matches it,
+  // skip the synthetic copy instead of showing the same email twice.
+  const firstMessage = messages[0];
+  const coldEmailAlreadyLogged = !!(
+    lead && firstMessage && firstMessage.direction === "outbound" &&
+    (firstMessage.subject || "").trim() === (lead.subject || "").trim() &&
+    (firstMessage.body || "").trim() === (lead.body || "").trim()
+  );
+
   const timeline = lead ? [
-    { key: "cold-email", direction: "outbound" as const, subject: lead.subject, body: lead.body, at: lead.sent_date, category: null as string | null, sender: lead.sender || null },
+    ...(coldEmailAlreadyLogged ? [] : [
+      { key: "cold-email", direction: "outbound" as const, subject: lead.subject, body: lead.body, at: lead.sent_date, category: null as string | null, sender: lead.sender || null },
+    ]),
     ...messages.map((m) => ({
       key: m._id,
       direction: m.direction,

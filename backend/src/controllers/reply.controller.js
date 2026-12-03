@@ -17,7 +17,23 @@ export const getReplies = async (req, res, next) => {
 
         const basePipeline = [
             { $match: match },
-            { $lookup: { from: "leads", localField: "lead_email", foreignField: "email", as: "lead" } },
+            // Join with the single most-recent lead for this email — if the
+            // leads collection ever has more than one document sharing the
+            // same email (e.g. after a collection copy/merge), a plain
+            // localField/foreignField $lookup fans out and duplicates this
+            // reply once per matching lead. Capping at 1 here prevents that.
+            {
+                $lookup: {
+                    from: "leads",
+                    let: { email: "$lead_email" },
+                    pipeline: [
+                        { $match: { $expr: { $eq: ["$email", "$$email"] } } },
+                        { $sort: { _id: -1 } },
+                        { $limit: 1 },
+                    ],
+                    as: "lead",
+                },
+            },
             { $unwind: { path: "$lead", preserveNullAndEmptyArrays: true } },
         ];
 
