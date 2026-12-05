@@ -7,6 +7,8 @@ import { useAuthStore } from "@/stores/useAuthStore";
 import { useNotificationsStore } from "@/stores/useNotificationsStore";
 import { useSalesRepsStore } from "@/stores/useSalesRepsStore";
 import { useRepliesStore } from "@/stores/useRepliesStore";
+import { useFinanceStore } from "@/stores/useFinanceStore";
+import PushNotificationToggle from "@/components/PushNotificationToggle";
 
 // ── Icons ──────────────────────────────────────────────────────────────────
 const GridIcon = () => (
@@ -114,6 +116,11 @@ const MessageSquareIcon = () => (
     <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
   </svg>
 );
+const DollarSignIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="square">
+    <line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+  </svg>
+);
 
 // ── Nav config ─────────────────────────────────────────────────────────────
 const NAV_ITEMS = [
@@ -125,6 +132,7 @@ const NAV_ITEMS = [
   { href: "/careers",        label: "Careers",        icon: BriefcaseIcon },
   { href: "/sales-team",     label: "Sales Team",     icon: TrendingUpIcon },
   { href: "/closed-clients", label: "Closed Clients", icon: CheckSquareIcon },
+  { href: "/finance",        label: "Finance",        icon: DollarSignIcon },
   { href: "/notifications",  label: "Notifications",  icon: BellIcon },
 ];
 
@@ -138,6 +146,7 @@ const PAGE_TITLES: Record<string, string> = {
   "/sales-team":     "Sales Team",
   "/closed-clients": "Closed Clients",
   "/calls":          "Calls",
+  "/finance":        "Finance",
   "/notifications":  "Notifications",
 };
 
@@ -158,6 +167,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
   const { notifications, fetch: fetchNotifs } = useNotificationsStore();
   const { reps, fetch: fetchReps } = useSalesRepsStore();
   const { unreadCount: repliesUnread, fetchUnreadCount: fetchRepliesUnread } = useRepliesStore();
+  const { stats: financeStats, fetchStats: fetchFinanceStats } = useFinanceStore();
   const [theme, setTheme]     = useState<"dark" | "light">("dark");
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -193,8 +203,9 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
   useEffect(() => { fetchNotifs(); }, [fetchNotifs]);
   useEffect(() => { fetchReps(); }, [fetchReps]);
   useEffect(() => { fetchRepliesUnread(); }, [fetchRepliesUnread]);
+  useEffect(() => { fetchFinanceStats(); }, [fetchFinanceStats]);
 
-  if (pathname === "/login") return <>{children}</>;
+  if (pathname === "/login" || pathname.startsWith("/invoices/")) return <>{children}</>;
 
   const unreadCount = notifications.filter((n) => !n.read).length;
 
@@ -277,6 +288,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
             const isActive = pathname === href || (href !== "/" && pathname.startsWith(href + "/"));
             const isSalesTeam = href === "/sales-team";
             const isReplied = href === "/replied";
+            const isFinance = href === "/finance";
             return (
               <div key={href}>
                 <Link href={href} style={{
@@ -318,6 +330,17 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
                       lineHeight: 1, flexShrink: 0,
                     }}>
                       {repliesUnread > 9 ? "9+" : repliesUnread}
+                    </span>
+                  )}
+                  {isFinance && !isCollapsed && (financeStats?.overdueCount ?? 0) > 0 && (
+                    <span style={{
+                      minWidth: 17, height: 17, padding: "0 4px",
+                      background: isActive ? "rgba(255,255,255,0.3)" : "#ef4444",
+                      color: "#fff", fontSize: 10, fontWeight: 700,
+                      borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center",
+                      lineHeight: 1, flexShrink: 0,
+                    }}>
+                      {financeStats!.overdueCount > 9 ? "9+" : financeStats!.overdueCount}
                     </span>
                   )}
                   {isSalesTeam && !isCollapsed && reps.length > 0 && (
@@ -496,6 +519,9 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
           }}>
             <RefreshIcon />
           </button>
+
+          {/* Push notifications — alerts the moment a Finance client goes overdue */}
+          <PushNotificationToggle />
 
           {/* Notification bell */}
           <Link href="/notifications" title="Notifications" style={{

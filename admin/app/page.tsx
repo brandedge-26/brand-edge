@@ -86,16 +86,16 @@ export default function OverviewPage() {
 
   return (
     <main style={{ padding: "32px 28px", minHeight: "calc(100vh - 56px)", background: "var(--bg)" }}>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 16, marginBottom: 32 }}>
+      <div className="stat-grid" style={{ marginBottom: 32 }}>
         {STAT_CARDS.map(({ label, value, icon: Icon }) => (
-          <div key={label} style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 0, padding: 24 }}>
-            <div style={{ marginBottom: 16 }}>
-              <div style={{ width: 36, height: 36, backgroundImage: "linear-gradient(135deg,#ff6a00,#ee0979)", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff" }}>
+          <div key={label} className="stat-card" style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 0, padding: 24 }}>
+            <div className="stat-card-icon-wrap" style={{ marginBottom: 16 }}>
+              <div className="stat-card-icon" style={{ width: 36, height: 36, backgroundImage: "linear-gradient(135deg,#ff6a00,#ee0979)", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff" }}>
                 <Icon />
               </div>
             </div>
-            <div style={{ fontSize: 28, fontWeight: 700, color: "var(--fg)", lineHeight: 1 }}>{loading ? "—" : String(value)}</div>
-            <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 6 }}>{label}</div>
+            <div className="stat-card-value" style={{ fontSize: 28, fontWeight: 700, color: "var(--fg)", lineHeight: 1 }}>{loading ? "—" : String(value)}</div>
+            <div className="stat-card-label" style={{ fontSize: 12, color: "var(--muted)", marginTop: 6 }}>{label}</div>
           </div>
         ))}
       </div>

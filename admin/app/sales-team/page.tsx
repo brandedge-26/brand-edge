@@ -35,6 +35,27 @@ const PlusIcon = () => (
     <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
   </svg>
 );
+const UsersIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="square">
+    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+    <path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+  </svg>
+);
+const CheckCircleIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="square">
+    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+  </svg>
+);
+const PhoneIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="square">
+    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
+  </svg>
+);
+const CheckSquareIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="square">
+    <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+  </svg>
+);
 
 const GRADIENT = "linear-gradient(135deg, #ff6a00 0%, #ee0979 100%)";
 
@@ -201,9 +222,17 @@ export default function SalesTeamPage() {
   const [showAddModal, setShowAddModal] = useState(false);
   const [deleteRep, setDeleteRep] = useState<SalesRep | null>(null);
   const [page, setPage] = useState(1);
-  const { reps, loading, fetch, create, toggleActive, remove } = useSalesRepsStore();
+  const { reps, overview, loading, fetch, fetchOverview, create, toggleActive, remove } = useSalesRepsStore();
 
   useEffect(() => { fetch(); }, [fetch]);
+  useEffect(() => { fetchOverview(); }, [fetchOverview]);
+
+  const OVERVIEW_CARDS = [
+    { label: "Total Sales Reps", value: overview?.totalReps, icon: UsersIcon },
+    { label: "Active", value: overview?.activeReps, icon: CheckCircleIcon },
+    { label: "Calls This Month", value: overview?.callsThisMonth, icon: PhoneIcon },
+    { label: "Closed This Month", value: overview?.closedThisMonth, icon: CheckSquareIcon },
+  ];
 
   const pageCount = Math.max(1, Math.ceil(reps.length / PAGE_SIZE));
   const safePage = Math.min(page, pageCount);
@@ -247,6 +276,21 @@ export default function SalesTeamPage() {
           <PlusIcon />
           Add Salesman
         </button>
+      </div>
+
+      {/* Overview */}
+      <div className="stat-grid" style={{ marginBottom: 24 }}>
+        {OVERVIEW_CARDS.map(({ label, value, icon: Icon }) => (
+          <div key={label} className="stat-card" style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 0, padding: 20 }}>
+            <div className="stat-card-icon-wrap" style={{ marginBottom: 14 }}>
+              <div className="stat-card-icon" style={{ width: 32, height: 32, backgroundImage: GRADIENT, display: "flex", alignItems: "center", justifyContent: "center", color: "#fff" }}>
+                <Icon />
+              </div>
+            </div>
+            <div className="stat-card-value" style={{ fontSize: 26, fontWeight: 700, color: "var(--fg)", lineHeight: 1 }}>{value ?? "—"}</div>
+            <div className="stat-card-label" style={{ fontSize: 12, color: "var(--muted)", marginTop: 6 }}>{label}</div>
+          </div>
+        ))}
       </div>
 
       {/* Table */}

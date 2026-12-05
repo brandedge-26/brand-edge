@@ -1,4 +1,5 @@
 import bcrypt from "bcryptjs";
+import mongoose from "mongoose";
 import { SalesRep } from "../models/SalesRep.js";
 import { Contact } from "../models/Contact.js";
 import { Consultation } from "../models/Consultation.js";
@@ -6,6 +7,11 @@ import { Client } from "../models/Client.js";
 import { DailyReport } from "../models/DailyReport.js";
 import { CallEntry } from "../models/CallEntry.js";
 import { getStatsForRep } from "../utils/salesStats.js";
+
+const MONTH_NAMES = [
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December",
+];
 
 export const createSalesRep = async (req, res, next) => {
     try {
@@ -59,6 +65,46 @@ export const deleteSalesRep = async (req, res, next) => {
         const deleted = await SalesRep.findByIdAndDelete(id);
         if (!deleted) return res.status(404).json({ success: false, message: "Not found" });
         res.json({ success: true });
+    } catch (err) {
+        next(err);
+    }
+};
+
+export const getSalesRepsOverview = async (req, res, next) => {
+    try {
+        const now = new Date();
+        const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+
+        const [totalReps, activeReps, callsThisMonth, closedThisMonth] = await Promise.all([
+            SalesRep.countDocuments(),
+            SalesRep.countDocuments({ active: true }),
+            CallEntry.countDocuments({ createdAt: { $gte: startOfMonth, $lte: now } }),
+            Client.countDocuments({ status: "Closed", closedAt: { $gte: startOfMonth, $lte: now } }),
+        ]);
+
+        res.json({ success: true, data: { totalReps, activeReps, callsThisMonth, closedThisMonth } });
+    } catch (err) {
+        next(err);
+    }
+};
+
+export const getSalesRepMonthlyReport = async (req, res, next) => {
+    try {
+        const { id } = req.params;
+        const rows = await CallEntry.aggregate([
+            { $match: { salesRep: new mongoose.Types.ObjectId(id) } },
+            { $group: { _id: { $dateToString: { format: "%Y-%m", date: "$createdAt" } }, count: { $sum: 1 } } },
+            { $sort: { _id: -1 } },
+            { $limit: 12 },
+        ]);
+
+        const data = rows.map((r) => {
+            const [year, month] = r._id.split("-");
+            const label = `${MONTH_NAMES[parseInt(month, 10) - 1]} ${year}`;
+            return { month: r._id, label, count: r.count };
+        });
+
+        res.json({ success: true, data });
     } catch (err) {
         next(err);
     }

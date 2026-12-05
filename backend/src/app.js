@@ -14,6 +14,8 @@ import salesRepRoutes from './routes/salesRep.routes.js';
 import salesRoutes from './routes/sales.routes.js';
 import leadRoutes from './routes/lead.routes.js';
 import replyRoutes from './routes/reply.routes.js';
+import financeRoutes from './routes/finance.routes.js';
+import pushRoutes from './routes/push.routes.js';
 
 connectDB().catch((err) => console.error(`MongoDB connection error: ${err.message}`));
 
@@ -119,6 +121,8 @@ app.use('/api/sales-reps', salesRepRoutes);
 app.use('/api/sales', salesRoutes);
 app.use('/api/leads', leadRoutes);
 app.use('/api/replies', replyRoutes);
+app.use('/api/finance', financeRoutes);
+app.use('/api/push', pushRoutes);
 
 
 

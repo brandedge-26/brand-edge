@@ -2,6 +2,9 @@ import mongoose from "mongoose";
 import { ENV } from "./envs.js";
 import { Lead } from "../models/Lead.js";
 import { Message } from "../models/Message.js";
+import { FinanceClient } from "../models/FinanceClient.js";
+import { Invoice } from "../models/Invoice.js";
+import { PushSubscription } from "../models/PushSubscription.js";
 
 // On serverless (Vercel), queries should never silently "buffer" waiting for
 // a connection — we explicitly await the connection ourselves (see app.js),
@@ -50,7 +53,7 @@ export const connectDB = () => {
         // index creation explicitly so it's guaranteed done before any
         // query relying on it ever runs.
         connectionPromise = mongoose.connect(DB_URL, connectionOptions)
-            .then(() => Promise.all([Lead.init(), Message.init()]))
+            .then(() => Promise.all([Lead.init(), Message.init(), FinanceClient.init(), Invoice.init(), PushSubscription.init()]))
             .catch((err) => {
                 connectionPromise = null; // let the next request try again
                 throw err;

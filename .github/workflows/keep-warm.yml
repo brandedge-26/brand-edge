@@ -13,3 +13,6 @@ jobs:
     steps:
       - name: Ping backend health endpoint
         run: curl -fsS --max-time 15 https://api.brandedgecreations.pk/api/health
+
+      - name: Check for newly-overdue Finance clients
+        run: curl -fsS --max-time 15 -X POST -H "X-Cron-Secret: ${{ secrets.CRON_SECRET }}" https://api.brandedgecreations.pk/api/push/check-overdue

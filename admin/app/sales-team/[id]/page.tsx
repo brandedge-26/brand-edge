@@ -44,6 +44,18 @@ const dateInputStyle: React.CSSProperties = {
   background: "var(--surface)", color: "var(--fg)", fontSize: 13, outline: "none", fontFamily: "inherit",
 };
 
+const tableStyle: React.CSSProperties = { width: "100%", borderCollapse: "collapse", fontSize: 13 };
+const thStyle: React.CSSProperties = {
+  padding: "10px 16px", textAlign: "left", fontSize: 11, fontWeight: 600,
+  textTransform: "uppercase", letterSpacing: "0.08em",
+  color: "var(--muted)", background: "var(--surface2)",
+  borderBottom: "1px solid var(--border)", whiteSpace: "nowrap",
+};
+const tdStyle: React.CSSProperties = {
+  padding: "12px 16px", borderBottom: "1px solid var(--border)",
+  color: "var(--fg)", verticalAlign: "middle",
+};
+
 interface ClientRow {
   _id: string;
   status: "New" | "Follow-up";
@@ -63,6 +75,12 @@ interface CallEntryRow {
   createdAt: string;
 }
 
+interface MonthlyReportRow {
+  month: string;
+  label: string;
+  count: number;
+}
+
 export default function SalesRepDetailPage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
@@ -70,22 +88,25 @@ export default function SalesRepDetailPage() {
   const [clients, setClients] = useState<ClientRow[]>([]);
   const [reports, setReports] = useState<ReportRow[]>([]);
   const [calls, setCalls] = useState<CallEntryRow[]>([]);
+  const [monthlyReport, setMonthlyReport] = useState<MonthlyReportRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [date, setDate] = useState(todayISO()); // defaults to today; mandatory daily view
 
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const [repRes, clientsRes, reportsRes, callsRes] = await Promise.all([
+      const [repRes, clientsRes, reportsRes, callsRes, monthlyRes] = await Promise.all([
         api.get(`/sales-reps/${id}`),
         api.get(`/sales-reps/${id}/clients`),
         api.get(`/sales-reps/${id}/reports`),
         api.get(`/sales-reps/${id}/calls`),
+        api.get(`/sales-reps/${id}/monthly-report`),
       ]);
       if (repRes.data.success) setRep(repRes.data.data);
       if (clientsRes.data.success) setClients(clientsRes.data.data);
       if (reportsRes.data.success) setReports(reportsRes.data.data);
       if (callsRes.data.success) setCalls(callsRes.data.data);
+      if (monthlyRes.data.success) setMonthlyReport(monthlyRes.data.data);
     } catch {}
     finally { setLoading(false); }
   }, [id]);
@@ -160,16 +181,16 @@ export default function SalesRepDetailPage() {
       </div>
 
       {/* Stat cards */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 16, marginBottom: 32 }}>
+      <div className="stat-grid" style={{ marginBottom: 32 }}>
         {STAT_CARDS.map(({ label, value, icon: Icon }) => (
-          <div key={label} style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 0, padding: 24 }}>
-            <div style={{ marginBottom: 16 }}>
-              <div style={{ width: 36, height: 36, backgroundImage: "linear-gradient(135deg,#ff6a00,#ee0979)", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff" }}>
+          <div key={label} className="stat-card" style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 0, padding: 24 }}>
+            <div className="stat-card-icon-wrap" style={{ marginBottom: 16 }}>
+              <div className="stat-card-icon" style={{ width: 36, height: 36, backgroundImage: "linear-gradient(135deg,#ff6a00,#ee0979)", display: "flex", alignItems: "center", justifyContent: "center", color: "#fff" }}>
                 <Icon />
               </div>
             </div>
-            <div style={{ fontSize: 28, fontWeight: 700, color: "var(--fg)", lineHeight: 1 }}>{loading ? "—" : String(value)}</div>
-            <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 6 }}>{label}</div>
+            <div className="stat-card-value" style={{ fontSize: 28, fontWeight: 700, color: "var(--fg)", lineHeight: 1 }}>{loading ? "—" : String(value)}</div>
+            <div className="stat-card-label" style={{ fontSize: 12, color: "var(--muted)", marginTop: 6 }}>{label}</div>
           </div>
         ))}
       </div>
@@ -222,6 +243,36 @@ export default function SalesRepDetailPage() {
         }}>
           View All <ArrowRightIcon />
         </button>
+      </div>
+
+      {/* Monthly Report — calls per month, newest first */}
+      <div style={{ background: "var(--surface)", border: "1px solid var(--border)", overflow: "hidden", marginTop: 16 }}>
+        <div style={{ padding: "16px 24px", borderBottom: "1px solid var(--border)" }}>
+          <span style={{ fontSize: 15, fontWeight: 600, color: "var(--fg)" }}>Monthly Report</span>
+          <p style={{ color: "var(--muted)", fontSize: 13, marginTop: 4, marginBottom: 0 }}>Calls logged per month — the current month resets to 0 as soon as it starts.</p>
+        </div>
+        <div style={{ overflowX: "auto" }}>
+          <table style={tableStyle}>
+            <thead>
+              <tr>
+                <th style={thStyle}>Month</th>
+                <th style={{ ...thStyle, textAlign: "right" }}>Calls</th>
+              </tr>
+            </thead>
+            <tbody>
+              {loading ? (
+                <tr><td colSpan={2} style={{ ...tdStyle, textAlign: "center", color: "var(--muted)", padding: 28 }}>Loading...</td></tr>
+              ) : monthlyReport.length === 0 ? (
+                <tr><td colSpan={2} style={{ ...tdStyle, textAlign: "center", color: "var(--muted)", padding: 28 }}>No calls logged yet.</td></tr>
+              ) : monthlyReport.map((row) => (
+                <tr key={row.month}>
+                  <td style={{ ...tdStyle, fontWeight: 500 }}>{row.label}</td>
+                  <td style={{ ...tdStyle, textAlign: "right" }}>{row.count}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
     </main>
   );

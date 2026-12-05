@@ -16,10 +16,19 @@ export interface SalesRepStats {
   conversionsCount: number;
 }
 
+export interface SalesRepsOverview {
+  totalReps: number;
+  activeReps: number;
+  callsThisMonth: number;
+  closedThisMonth: number;
+}
+
 interface SalesRepsState {
   reps: SalesRep[];
+  overview: SalesRepsOverview | null;
   loading: boolean;
   fetch: () => Promise<void>;
+  fetchOverview: () => Promise<void>;
   create: (data: { name: string; email: string; password: string }) => Promise<void>;
   toggleActive: (id: string, active: boolean) => Promise<void>;
   remove: (id: string) => Promise<void>;
@@ -28,7 +37,15 @@ interface SalesRepsState {
 
 export const useSalesRepsStore = create<SalesRepsState>((set) => ({
   reps: [],
+  overview: null,
   loading: false,
+
+  fetchOverview: async () => {
+    try {
+      const res = await api.get("/sales-reps/stats-overview");
+      if (res.data.success) set({ overview: res.data.data });
+    } catch {}
+  },
 
   fetch: async () => {
     set({ loading: true });

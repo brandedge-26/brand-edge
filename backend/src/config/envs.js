@@ -30,4 +30,12 @@ export const ENV = {
 
     ACCESS_TOKEN_SECRET: process.env.ACCESS_TOKEN_SECRET,
 
+    // Push notifications — optional. Unset in an environment simply means
+    // the push endpoints respond 500 "not configured" instead of crashing
+    // the whole backend at boot (hence not in the `required` list above).
+    VAPID_PUBLIC_KEY: process.env.VAPID_PUBLIC_KEY,
+    VAPID_PRIVATE_KEY: process.env.VAPID_PRIVATE_KEY,
+    VAPID_SUBJECT: process.env.VAPID_SUBJECT,
+    CRON_SECRET: process.env.CRON_SECRET,
+
 }
