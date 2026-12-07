@@ -2,7 +2,7 @@ import mongoose from "mongoose";
 
 const notificationSchema = new mongoose.Schema(
     {
-        type: { type: String, enum: ["Consultation", "Contact", "Application"], required: true },
+        type: { type: String, enum: ["Consultation", "Contact", "Application", "Finance"], required: true },
         title: { type: String, required: true },
         description: { type: String, required: true },
         read: { type: Boolean, default: false },

@@ -35,6 +35,11 @@ const TrashIcon = () => (
     <path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/>
   </svg>
 );
+const DollarSignIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="square">
+    <line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+  </svg>
+);
 
 // ── Relative time ──────────────────────────────────────────────────────────
 function relTime(iso: string): string {
@@ -66,6 +71,11 @@ const TYPE_CONFIG: Record<NotifType, { icon: () => React.ReactElement; iconBg: s
     icon: BriefcaseIcon,
     iconBg: "rgba(34,197,94,0.12)",
     iconColor: "#22c55e",
+  },
+  Finance: {
+    icon: DollarSignIcon,
+    iconBg: "rgba(239,68,68,0.12)",
+    iconColor: "#ef4444",
   },
 };
 

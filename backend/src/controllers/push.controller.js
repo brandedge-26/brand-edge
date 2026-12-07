@@ -1,6 +1,7 @@
 import { setVapidDetails, sendNotification } from "web-push";
 import { PushSubscription } from "../models/PushSubscription.js";
 import { FinanceClient } from "../models/FinanceClient.js";
+import { Notification } from "../models/Notification.js";
 import { ENV } from "../config/envs.js";
 import { startOfToday } from "../utils/dateDay.js";
 
@@ -103,6 +104,15 @@ export const checkOverdueAndNotify = async (req, res, next) => {
                     if (err.statusCode === 404 || err.statusCode === 410) staleEndpoints.add(sub.endpoint);
                 }
             }));
+
+            // Mirror the same alert inside the admin's own notification bell
+            // (/notifications) — not just as a device push.
+            await Notification.create({
+                type: "Finance",
+                title: "Payment Overdue",
+                description: `${client.name} — Rs ${Math.round(client.monthlyAmount).toLocaleString("en-US")} overdue since ${dueDateStr}`,
+                refId: String(client._id),
+            });
 
             await FinanceClient.updateOne(
                 { _id: client._id, nextDueDate: client.nextDueDate },

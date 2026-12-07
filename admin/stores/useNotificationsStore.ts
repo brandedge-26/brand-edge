@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import api from "@/lib/axios";
 
-export type NotifType = "Consultation" | "Contact" | "Application";
+export type NotifType = "Consultation" | "Contact" | "Application" | "Finance";
 
 export interface Notification {
   _id: string;
