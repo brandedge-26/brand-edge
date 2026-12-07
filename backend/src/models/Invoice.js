@@ -27,6 +27,9 @@ const invoiceSchema = new mongoose.Schema(
         periodStart: { type: Date, required: true },
         periodEnd: { type: Date, required: true },
         generatedAt: { type: Date, default: Date.now },
+        // Payment terms: always exactly 7 days from the invoice (generatedAt)
+        // date — independent of periodEnd/the billing cycle's calendar month.
+        dueDate: { type: Date, required: true },
     },
     { timestamps: true }
 );

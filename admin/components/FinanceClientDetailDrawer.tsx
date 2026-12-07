@@ -50,7 +50,7 @@ export default function FinanceClientDetailDrawer({
           fullWidth: true,
           value: (
             <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-              {client.items.map((it, i) => (
+              {(client.items ?? []).map((it, i) => (
                 <div key={i} style={{ display: "flex", justifyContent: "space-between", fontSize: 12 }}>
                   <span>{it.packageType === "custom" ? (it.customPackageName || "Custom Package") : "Growth Package"} × {it.qty}</span>
                   <span style={{ color: "var(--muted)" }}>{fmtPKR(it.price * it.qty)}</span>

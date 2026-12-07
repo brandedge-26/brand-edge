@@ -22,6 +22,10 @@ const financeClientSchema = new mongoose.Schema(
         taxPercent: { type: Number, default: 0, min: 0 },
         currency: { type: String, default: "PKR" },
         nextDueDate: { type: Date, required: true },
+        // Denormalized pointer to the most recently generated invoice — lets
+        // the clients table show a working "download invoice" link without
+        // a separate lookup query per row.
+        latestInvoiceId: { type: mongoose.Schema.Types.ObjectId, ref: "Invoice", default: null },
         // Set to the `nextDueDate` value that was already push-notified as
         // overdue — becomes stale (no longer equal to nextDueDate) the moment
         // markClientPaid advances the due date, so it never needs resetting.

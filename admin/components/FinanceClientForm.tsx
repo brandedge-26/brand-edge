@@ -88,7 +88,7 @@ export default function FinanceClientForm({ mode, initial }: { mode: "add" | "ed
       };
       if (mode === "add") {
         await create(payload);
-        toast("Finance client added.");
+        toast("Finance client added — invoice generated.");
       } else if (initial) {
         await update(initial._id, payload);
         toast("Client updated.");

@@ -22,6 +22,7 @@ export interface FinanceClient {
   taxPercent: number;
   currency: string;
   nextDueDate: string;
+  latestInvoiceId: string | null;
   status: FinanceStatus;
   notes: string;
   dueStatus: DueStatus;
@@ -52,6 +53,7 @@ export interface Invoice {
   periodStart: string;
   periodEnd: string;
   generatedAt: string;
+  dueDate: string;
 }
 
 export interface Pagination {

@@ -30,6 +30,54 @@ const plusDays = (date, days) => {
     return d;
 };
 
+// Shared by createFinanceClient (first invoice, generated immediately so
+// there's something to download right away) and markClientPaid (every
+// invoice after that) — one invoice-number sequence either way.
+const generateInvoiceForClient = async (client) => {
+    const cycleDate = new Date(client.nextDueDate);
+    const periodStart = new Date(cycleDate.getFullYear(), cycleDate.getMonth(), 1);
+    const periodEnd = new Date(cycleDate.getFullYear(), cycleDate.getMonth() + 1, 0);
+    const periodLabel = `${MONTH_NAMES[cycleDate.getMonth()]} ${cycleDate.getFullYear()}`;
+
+    const counter = await Counter.findByIdAndUpdate(
+        "invoice",
+        { $inc: { seq: 1 } },
+        { upsert: true, returnDocument: "after" }
+    );
+    const invoiceNumber = `BEC- ${counter.seq}`;
+
+    const invoiceItems = client.items.map((it) => ({
+        label: resolveItemLabel(it),
+        price: it.price,
+        qty: it.qty,
+        total: it.price * it.qty,
+    }));
+    const amount = invoiceItems.reduce((sum, it) => sum + it.total, 0);
+    const taxPercent = client.taxPercent || 0;
+    const taxAmount = Math.round((amount * taxPercent) / 100);
+    const totalAmount = amount + taxAmount;
+    const generatedAt = new Date();
+
+    return Invoice.create({
+        invoiceNumber,
+        financeClient: client._id,
+        clientNameSnapshot: client.name,
+        clientEmailSnapshot: client.email,
+        clientPhoneSnapshot: client.phone,
+        items: invoiceItems,
+        amount,
+        taxPercent,
+        taxAmount,
+        totalAmount,
+        currency: client.currency,
+        periodLabel,
+        periodStart,
+        periodEnd,
+        generatedAt,
+        dueDate: plusDays(generatedAt, 7),
+    });
+};
+
 // Overdue/due-soon/pending is derived on read, never stored — this keeps the
 // table, the filter, and the stat cards all agreeing on the same boundaries
 // without a background job to keep a stored flag in sync.
@@ -145,6 +193,13 @@ export const createFinanceClient = async (req, res, next) => {
             monthlyAmount: computeMonthlyAmount(cleanItems),
             taxPercent, nextDueDate, status, notes,
         });
+
+        // First invoice — generated immediately so there's something to
+        // download right away, before any payment has come in.
+        const invoice = await generateInvoiceForClient(client);
+        client.latestInvoiceId = invoice._id;
+        await client.save();
+
         res.status(201).json({ success: true, data: { ...client.toObject(), dueStatus: deriveDueStatus(client) } });
     } catch (err) {
         next(err);
@@ -200,46 +255,8 @@ export const markClientPaid = async (req, res, next) => {
         const client = await FinanceClient.findById(req.params.id);
         if (!client) return res.status(404).json({ success: false, message: "Client not found" });
 
-        const cycleDate = new Date(client.nextDueDate);
-        const periodStart = new Date(cycleDate.getFullYear(), cycleDate.getMonth(), 1);
-        const periodEnd = new Date(cycleDate.getFullYear(), cycleDate.getMonth() + 1, 0);
-        const periodLabel = `${MONTH_NAMES[cycleDate.getMonth()]} ${cycleDate.getFullYear()}`;
-
-        const counter = await Counter.findByIdAndUpdate(
-            "invoice",
-            { $inc: { seq: 1 } },
-            { upsert: true, returnDocument: "after" }
-        );
-        const invoiceNumber = `BEC- ${counter.seq}`;
-
-        const invoiceItems = client.items.map((it) => ({
-            label: resolveItemLabel(it),
-            price: it.price,
-            qty: it.qty,
-            total: it.price * it.qty,
-        }));
-        const amount = invoiceItems.reduce((sum, it) => sum + it.total, 0);
-        const taxPercent = client.taxPercent || 0;
-        const taxAmount = Math.round((amount * taxPercent) / 100);
-        const totalAmount = amount + taxAmount;
-
-        const invoice = await Invoice.create({
-            invoiceNumber,
-            financeClient: client._id,
-            clientNameSnapshot: client.name,
-            clientEmailSnapshot: client.email,
-            clientPhoneSnapshot: client.phone,
-            items: invoiceItems,
-            amount,
-            taxPercent,
-            taxAmount,
-            totalAmount,
-            currency: client.currency,
-            periodLabel,
-            periodStart,
-            periodEnd,
-        });
-
+        const invoice = await generateInvoiceForClient(client);
+        client.latestInvoiceId = invoice._id;
         client.nextDueDate = addOneMonthClamped(client.nextDueDate);
         await client.save();
 

@@ -48,6 +48,11 @@ const TrashIcon = () => (
     <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/>
   </svg>
 );
+const DownloadIcon = () => (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="square">
+    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+  </svg>
+);
 
 const tableStyle: React.CSSProperties = { width: "100%", borderCollapse: "collapse", fontSize: 13 };
 const thStyle: React.CSSProperties = {
@@ -254,6 +259,26 @@ export default function FinanceClientsTable() {
                   <td style={{ ...tdStyle, color: "var(--muted)", textTransform: "capitalize" }}>{c.status}</td>
                   <td style={{ ...tdStyle, textAlign: "center" }}>
                     <div style={{ display: "flex", gap: 6, justifyContent: "center" }}>
+                      {c.latestInvoiceId ? (
+                        <a href={`/invoices/${c.latestInvoiceId}`} target="_blank" rel="noopener noreferrer" title="Download invoice" style={{
+                          width: 30, height: 30, border: "1px solid var(--border)",
+                          background: "transparent", color: "var(--muted)",
+                          cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center",
+                          borderRadius: 0, transition: "all 0.15s", textDecoration: "none",
+                        }}
+                        onMouseEnter={(e) => { (e.currentTarget as HTMLAnchorElement).style.background = "var(--surface2)"; (e.currentTarget as HTMLAnchorElement).style.color = "var(--fg)"; }}
+                        onMouseLeave={(e) => { (e.currentTarget as HTMLAnchorElement).style.background = "transparent"; (e.currentTarget as HTMLAnchorElement).style.color = "var(--muted)"; }}>
+                          <DownloadIcon />
+                        </a>
+                      ) : (
+                        <span title="No invoice yet" style={{
+                          width: 30, height: 30, border: "1px solid var(--border)",
+                          color: "var(--muted)", opacity: 0.35,
+                          display: "flex", alignItems: "center", justifyContent: "center",
+                        }}>
+                          <DownloadIcon />
+                        </span>
+                      )}
                       <button onClick={() => setViewClientId(c._id)} title="View details" style={{
                         width: 30, height: 30, border: "1px solid var(--border)",
                         background: "transparent", color: "var(--muted)",

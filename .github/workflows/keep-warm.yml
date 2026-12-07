@@ -14,5 +14,9 @@ jobs:
       - name: Ping backend health endpoint
         run: curl -fsS --max-time 15 https://api.brandedgecreations.pk/api/health
 
+      # if: always() — otherwise a single slow/cold-start health ping above
+      # makes GitHub Actions skip this step entirely for that tick, silently
+      # delaying overdue notifications by another 5 minutes each time it happens.
       - name: Check for newly-overdue Finance clients
+        if: always()
         run: curl -fsS --max-time 15 -X POST -H "X-Cron-Secret: ${{ secrets.CRON_SECRET }}" https://api.brandedgecreations.pk/api/push/check-overdue

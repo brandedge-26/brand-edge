@@ -98,7 +98,7 @@ export default function InvoicePage() {
                     INVOICE DATE&nbsp;&nbsp;:&nbsp;&nbsp;<span style={{ fontWeight: 400 }}>{fmtDate(invoice.generatedAt)}</span>
                   </div>
                   <div style={{ marginTop: 4, fontSize: 12, fontWeight: 800, letterSpacing: "0.02em" }}>
-                    DUE DATE&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;&nbsp;<span style={{ fontWeight: 400 }}>{fmtDate(invoice.periodEnd)}</span>
+                    DUE DATE&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:&nbsp;&nbsp;<span style={{ fontWeight: 400 }}>{fmtDate(invoice.dueDate)}</span>
                   </div>
                 </div>
                 <div style={{ textAlign: "right" }}>
@@ -121,7 +121,7 @@ export default function InvoicePage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {invoice.items.map((item, i) => (
+                  {(invoice.items ?? []).map((item, i) => (
                     <tr key={i} style={{ background: "#f5f5f5" }}>
                       <td style={{ ...tdCell, textAlign: "center" }}>{i + 1}</td>
                       <td style={{ ...tdCell, fontWeight: 700 }}>{item.label.toUpperCase()} — {invoice.periodLabel.toUpperCase()}</td>
@@ -163,8 +163,8 @@ export default function InvoicePage() {
                   <div style={{ fontSize: 12, color: "#333" }}>: Nayapay / Easypaisa / JazzCash</div>
                 </div>
                 <div style={{ textAlign: "center", minWidth: 170, alignSelf: "flex-end" }}>
-                  <div style={{ fontFamily: "Brush Script MT, cursive", fontSize: 32, color: "#111", marginBottom: 2 }}>Ubaid Khan</div>
-                  <div style={{ borderTop: "1px solid #ccc", paddingTop: 6, fontSize: 13, fontWeight: 800 }}>UBAID KHAN</div>
+                  <img src="/ceo-signature.png" alt="Ubaid Khan signature" style={{ height: 54, width: "auto", display: "block", margin: "0 auto" }} />
+                  <div style={{ borderTop: "1px solid #ccc", paddingTop: 6, marginTop: 2, fontSize: 13, fontWeight: 800 }}>UBAID KHAN</div>
                   <div style={{ fontSize: 11, color: "#888", marginTop: 2 }}>CEO</div>
                 </div>
               </div>
