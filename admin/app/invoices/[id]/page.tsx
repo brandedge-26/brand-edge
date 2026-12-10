@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import api from "@/lib/axios";
 import { Invoice } from "@/stores/useFinanceStore";
@@ -26,6 +26,8 @@ export default function InvoicePage() {
   const [invoice, setInvoice] = useState<Invoice | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const [downloading, setDownloading] = useState(false);
+  const printRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!id) return;
@@ -34,6 +36,35 @@ export default function InvoicePage() {
       .catch(() => setError(true))
       .finally(() => setLoading(false));
   }, [id]);
+
+  // Renders exactly what's on screen to a canvas, then drops that image into a
+  // PDF sized to match — avoids the browser's print-to-PDF path entirely,
+  // which was dropping backgrounds/colors and reflowing the layout.
+  const handleDownloadPdf = async () => {
+    if (!printRef.current || !invoice || downloading) return;
+    setDownloading(true);
+    try {
+      const [{ default: html2canvas }, { default: jsPDF }] = await Promise.all([
+        import("html2canvas"),
+        import("jspdf"),
+      ]);
+      const canvas = await html2canvas(printRef.current, {
+        scale: 2,
+        useCORS: true,
+        backgroundColor: "#ffffff",
+      });
+      const imgData = canvas.toDataURL("image/png");
+      const pdf = new jsPDF({
+        orientation: canvas.width >= canvas.height ? "landscape" : "portrait",
+        unit: "px",
+        format: [canvas.width, canvas.height],
+      });
+      pdf.addImage(imgData, "PNG", 0, 0, canvas.width, canvas.height);
+      pdf.save(`Invoice-${invoice.invoiceNumber}.pdf`);
+    } finally {
+      setDownloading(false);
+    }
+  };
 
   return (
     <div style={{ minHeight: "100vh", background: "var(--bg)", padding: "40px 20px" }}>
@@ -46,17 +77,18 @@ export default function InvoicePage() {
 
       <div className="no-print" style={{ maxWidth: 760, margin: "0 auto 20px", display: "flex", justifyContent: "flex-end" }}>
         {invoice && (
-          <button onClick={() => window.print()} style={{
+          <button onClick={handleDownloadPdf} disabled={downloading} style={{
             height: 38, padding: "0 18px", border: "none",
             backgroundImage: "linear-gradient(135deg,#ff6a00,#ee0979)", color: "#fff",
-            fontSize: 13, fontWeight: 700, cursor: "pointer", borderRadius: 0, fontFamily: "inherit",
+            fontSize: 13, fontWeight: 700, cursor: downloading ? "default" : "pointer", borderRadius: 0, fontFamily: "inherit",
+            opacity: downloading ? 0.7 : 1,
           }}>
-            Print / Save as PDF
+            {downloading ? "Generating PDF..." : "Download PDF"}
           </button>
         )}
       </div>
 
-      <div style={{
+      <div ref={printRef} style={{
         maxWidth: 760, margin: "0 auto", background: "#fff", color: "#111",
         overflow: "hidden", boxShadow: "0 1px 4px rgba(0,0,0,0.1)",
       }}>
@@ -156,7 +188,8 @@ export default function InvoicePage() {
                     <tbody>
                       <tr><td style={payLabelCell}>Bank</td><td style={{ paddingBottom: 6 }}>: UBL</td></tr>
                       <tr><td style={payLabelCell}>Account Name</td><td style={{ paddingBottom: 6 }}>: MUHAMMAD TALHA KHAN</td></tr>
-                      <tr><td style={payLabelCell}>Account Number</td><td style={{ paddingBottom: 6 }}>: Iban: PK39UNIL0109000389182711</td></tr>
+                      <tr><td style={payLabelCell}>IBAN</td><td style={{ paddingBottom: 6 }}>: PK39UNIL0109000389182711</td></tr>
+                      <tr><td style={payLabelCell}>Account Number</td><td style={{ paddingBottom: 6 }}>: 2510389182711</td></tr>
                     </tbody>
                   </table>
                   <div style={{ fontSize: 13, fontWeight: 800, marginTop: 12, marginBottom: 4 }}>OTHER METHODS</div>

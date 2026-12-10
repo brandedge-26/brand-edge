@@ -1,0 +1,33 @@
+
+> backend@1.0.0 dev
+> nodemon src/server.js
+
+[33m[nodemon] 3.1.14[39m
+[33m[nodemon] to restart at any time, enter `rs`[39m
+[33m[nodemon] watching path(s): *.*[39m
+[33m[nodemon] watching extensions: js,mjs,cjs,json[39m
+[32m[nodemon] starting `node src/server.js`[39m
+Server is running on port: 5510
+MongoDB: disconnected — requests will fail until it reconnects
+MongoDB connection error: connect ECONNREFUSED ::1:27017, connect ECONNREFUSED 127.0.0.1:27017
+MongoDB not ready for request: connect ECONNREFUSED ::1:27017, connect ECONNREFUSED 127.0.0.1:27017
+MongoDB: connection error — connect ECONNREFUSED ::1:27017, connect ECONNREFUSED 127.0.0.1:27017
+MongoDB: disconnected — requests will fail until it reconnects
+MongoDB not ready for request: connect ECONNREFUSED ::1:27017, connect ECONNREFUSED 127.0.0.1:27017
+MongoDB not ready for request: connect ECONNREFUSED ::1:27017, connect ECONNREFUSED 127.0.0.1:27017
+MongoDB not ready for request: connect ECONNREFUSED ::1:27017, connect ECONNREFUSED 127.0.0.1:27017
+MongoDB not ready for request: connect ECONNREFUSED ::1:27017, connect ECONNREFUSED 127.0.0.1:27017
+MongoDB not ready for request: connect ECONNREFUSED ::1:27017, connect ECONNREFUSED 127.0.0.1:27017
+MongoDB: connection error — connect ECONNREFUSED ::1:27017, connect ECONNREFUSED 127.0.0.1:27017
+MongoDB: disconnected — requests will fail until it reconnects
+MongoDB not ready for request: connect ECONNREFUSED ::1:27017, connect ECONNREFUSED 127.0.0.1:27017
+MongoDB: connection error — connect ECONNREFUSED ::1:27017, connect ECONNREFUSED 127.0.0.1:27017
+MongoDB: disconnected — requests will fail until it reconnects
+MongoDB not ready for request: connect ECONNREFUSED ::1:27017, connect ECONNREFUSED 127.0.0.1:27017
+MongoDB not ready for request: connect ECONNREFUSED ::1:27017, connect ECONNREFUSED 127.0.0.1:27017
+MongoDB not ready for request: connect ECONNREFUSED ::1:27017, connect ECONNREFUSED 127.0.0.1:27017
+MongoDB not ready for request: connect ECONNREFUSED ::1:27017, connect ECONNREFUSED 127.0.0.1:27017
+MongoDB: connection error — connect ECONNREFUSED ::1:27017, connect ECONNREFUSED 127.0.0.1:27017
+MongoDB: disconnected — requests will fail until it reconnects
+MongoDB not ready for request: connect ECONNREFUSED ::1:27017, connect ECONNREFUSED 127.0.0.1:27017
+MongoDB: connection error — connect ECONNREFUSED ::1:27017, connect ECONNREFUSED 127.0.0.1:27017
